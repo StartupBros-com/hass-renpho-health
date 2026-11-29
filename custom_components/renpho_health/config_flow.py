@@ -40,11 +40,9 @@ class RenphoHealthConfigFlow(ConfigFlow, domain=DOMAIN):
         errors: dict[str, str] = {}
 
         if user_input is not None:
-            # Check if already configured
             await self.async_set_unique_id(user_input[CONF_EMAIL].lower())
             self._abort_if_unique_id_configured()
 
-            # Validate credentials
             api = RenphoHealthApi(user_input[CONF_EMAIL], user_input[CONF_PASSWORD])
             try:
                 if await api.validate_credentials():
