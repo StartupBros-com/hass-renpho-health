@@ -22,6 +22,7 @@ from homeassistant.config_entries import (
 )
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import frame
+from renpho_server import renpho_post_server
 
 from custom_components.renpho_health import async_setup_entry, async_unload_entry
 from custom_components.renpho_health.api import (
@@ -232,7 +233,6 @@ def test_utc_measurement(zone, epoch):
 @pytest.mark.asyncio
 @pytest.mark.parametrize("code", [106, SECRET, {"private": SECRET}])
 async def test_provider_rejection_privacy(monkeypatch, caplog, code):
-    from custom_components.renpho_health import api as api_module
     from custom_components.renpho_health.api import RenphoAuthError
 
     caplog.set_level(logging.DEBUG, logger="custom_components.renpho_health")
@@ -240,12 +240,9 @@ async def test_provider_rejection_privacy(monkeypatch, caplog, code):
     async def handle(request):
         return web.json_response({"code": code, "msg": SECRET})
 
-    app = web.Application()
-    app.router.add_post("/{path:.*}", handle)
     api = RenphoHealthApi("fixture", "fixture")
     try:
-        async with TestServer(app) as server:
-            monkeypatch.setattr(api_module, "API_BASE", str(server.make_url("")))
+        async with renpho_post_server(handle, monkeypatch):
             with pytest.raises(RenphoAuthError) as caught:
                 await api.authenticate()
         assert SECRET not in caplog.text + "".join(
