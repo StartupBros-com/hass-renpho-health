@@ -7,7 +7,6 @@ import json
 import zlib
 from base64 import b64decode, b64encode
 from collections.abc import AsyncIterator
-from contextlib import asynccontextmanager
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -15,17 +14,16 @@ import pytest
 import pytest_asyncio
 import zstandard as zstd
 from aiohttp import web
-from aiohttp.test_utils import TestServer
 from Crypto.Cipher import AES
 from Crypto.Util.Padding import pad, unpad
 
-from custom_components.renpho_health import api as api_module
 from custom_components.renpho_health.api import (
     RenphoApiError,
     RenphoAuthError,
     RenphoHealthApi,
 )
 from custom_components.renpho_health.const import ENCRYPTION_SECRET
+from renpho_server import renpho_post_server
 
 LOGIN = "/renpho-aggregation/user/login"
 DEVICES = "/renpho-aggregation/device/count"
@@ -122,16 +120,6 @@ class RenphoServer:
                 else "zstd" if self.encoding == "mislabelled-zstd" else self.encoding
             )
         return web.Response(body=body, headers=headers, content_type="application/json")
-
-
-@asynccontextmanager
-async def renpho_post_server(handler, monkeypatch: pytest.MonkeyPatch):
-    """Route the Renpho client's POSTs to a real loopback server."""
-    app = web.Application()
-    app.router.add_post("/{path:.*}", handler)
-    async with TestServer(app) as server:
-        monkeypatch.setattr(api_module, "API_BASE", str(server.make_url("")))
-        yield
 
 
 @pytest_asyncio.fixture
