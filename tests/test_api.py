@@ -16,6 +16,7 @@ import zstandard as zstd
 from aiohttp import web
 from Crypto.Cipher import AES
 from Crypto.Util.Padding import pad, unpad
+from renpho_server import renpho_post_server
 
 from custom_components.renpho_health.api import (
     RenphoApiError,
@@ -23,7 +24,6 @@ from custom_components.renpho_health.api import (
     RenphoHealthApi,
 )
 from custom_components.renpho_health.const import ENCRYPTION_SECRET
-from renpho_server import renpho_post_server
 
 LOGIN = "/renpho-aggregation/user/login"
 DEVICES = "/renpho-aggregation/device/count"

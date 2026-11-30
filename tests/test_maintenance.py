@@ -22,6 +22,7 @@ from homeassistant.config_entries import (
 )
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import frame
+from renpho_server import renpho_post_server
 
 from custom_components.renpho_health import async_setup_entry, async_unload_entry
 from custom_components.renpho_health.api import (
@@ -35,7 +36,6 @@ from custom_components.renpho_health.sensor import (
     SENSOR_DESCRIPTIONS,
     RenphoHealthSensor,
 )
-from renpho_server import renpho_post_server
 
 SECRET = "CANARY_PRIVATE_97f0_account_health"
 
