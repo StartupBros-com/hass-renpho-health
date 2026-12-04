@@ -288,7 +288,6 @@ class RenphoHealthApi:
         scale_info = data["scale"][0]
         self._table_name = scale_info["tableName"]
 
-        # Extract scale user ID as string
         user_ids = self._extract_user_ids(raw_data)
         self._scale_user_id = user_ids[0] if user_ids else str(scale_info["userIds"][0])
 
