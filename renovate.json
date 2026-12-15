@@ -3,7 +3,16 @@
   "description": [
     "The manifest's requirements are floors: the oldest release this integration works with, installed into Home Assistant's shared Python environment.",
     "The org's rangeStrategy \"bump\" would raise each floor to the newest release, forcing an upgrade there for other integrations too, and #9 asked for a major.",
-    "\"replace\" leaves a >= floor alone and still updates an exact pin. The tested versions are the exact pins in tests/requirements*.txt, which Renovate keeps current."
+    "\"replace\" leaves a >= floor alone and still updates an exact pin. The tested versions are the exact pins in tests/requirements*.txt, which Renovate keeps current.",
+    "That holds only because ignorePaths below drops the test entries (__tests__, test, tests, __fixtures__) that config:recommended's :ignoreModulesAndTests adds. Without it Renovate skipped tests/requirements*.txt and no pin ever moved."
+  ],
+  "ignorePaths": [
+    "**/node_modules/**",
+    "**/bower_components/**",
+    "**/vendor/**",
+    "**/examples/**",
+    "**/.mise/locks/**",
+    "**/.config/mise/locks/**"
   ],
   "homeassistant-manifest": {
     "rangeStrategy": "replace"
