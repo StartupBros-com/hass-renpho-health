@@ -1,9 +1,9 @@
 # Developer checks
 
-From the repository root, create the tested Python 3.13.11 environment with uv:
+From the repository root, create the tested Python 3.14.10 environment with uv:
 
 ```sh
-uv venv --python 3.13.11 .venv
+uv venv --python 3.14.10 .venv
 uv pip install --python .venv/bin/python -r tests/requirements.txt
 ```
 
@@ -17,7 +17,7 @@ Run the checks:
 git diff --check
 ```
 
-The tests import the actual integration through installed Home Assistant 2026.2.3
+The tests import the actual integration through installed Home Assistant 2026.12.2
 and use real AES encryption and an aiohttp server on loopback. All login, device,
 and measurement requests exercise plain JSON, gzip, deflate, raw deflate, labelled
 zstd, unlabelled zstd, and plain JSON incorrectly labelled as zstd. Coverage also checks protocol headers,
@@ -43,9 +43,14 @@ uv pip install --python .venv-min/bin/python -r tests/requirements-min.txt
 ```
 
 The bounded CI matrix covers actual Home Assistant 2024.1.0 / Python 3.11.14 and
-Home Assistant 2026.2.3 / Python 3.13.11. Ruff and mypy run in the modern lane.
+Home Assistant 2026.12.2 / Python 3.14.10. Ruff and mypy run in the modern lane.
 Config-flow result typing uses a type-checking-only import so the newer
-`ConfigFlowResult` name is not required at runtime on HA 2024.1.0.
+`ConfigFlowResult` name is not required at runtime on HA 2024.1.0. The config flow's
+schema library is chosen by Home Assistant version: `probatio` on 2026.9 and newer,
+`voluptuous` on older releases (not by whether `probatio` imports, since another
+integration can install it into an older Home Assistant), and mypy checks against `probatio`.
+`tests/requirements.txt` does not pin aiohttp: each Home Assistant release pins its own
+exact aiohttp, so a second pin there makes the file uninstallable whenever Renovate moves one.
 
 Maintenance tests add synthetic privacy canaries for successful fetches, raw and
 zstd invalid JSON, untrusted provider codes/messages/encoding headers, schema and

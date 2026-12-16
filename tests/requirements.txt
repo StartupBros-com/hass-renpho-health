@@ -1,6 +1,5 @@
-# Tested with Python 3.13.11; Home Assistant is imported directly by the tests.
-homeassistant==2026.2.3
-aiohttp==3.13.3
+# Tested with Python 3.14.10; Home Assistant is imported directly by the tests. HA pins aiohttp exactly, so HA chooses it.
+homeassistant==2026.12.2
 pycryptodome==4.2.0
 zstandard==0.25.0
 pytest==9.1.1

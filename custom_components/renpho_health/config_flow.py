@@ -5,12 +5,20 @@ from __future__ import annotations
 import logging
 from typing import TYPE_CHECKING, Any
 
-import voluptuous as vol
 from homeassistant.config_entries import ConfigFlow
-from homeassistant.const import CONF_EMAIL, CONF_PASSWORD
+from homeassistant.const import CONF_EMAIL, CONF_PASSWORD, MAJOR_VERSION, MINOR_VERSION
 
 if TYPE_CHECKING:
+    import probatio as vol
     from homeassistant.config_entries import ConfigFlowResult
+elif (MAJOR_VERSION, MINOR_VERSION) >= (2026, 9):
+    # Home Assistant 2026.9 and newer validate with probatio, which has voluptuous's API.
+    import probatio as vol
+else:
+    # Older releases (the 2024.1.0 minimum) serialize forms with voluptuous only. Chosen by
+    # version, not by whether probatio imports: another integration can install probatio
+    # into an older Home Assistant's environment.
+    import voluptuous as vol
 
 from .api import RenphoAuthError, RenphoHealthApi
 from .const import CONF_REFRESH_INTERVAL, DEFAULT_REFRESH_INTERVAL, DOMAIN
