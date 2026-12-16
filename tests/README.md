@@ -46,8 +46,9 @@ The bounded CI matrix covers actual Home Assistant 2024.1.0 / Python 3.11.14 and
 Home Assistant 2026.12.2 / Python 3.14.10. Ruff and mypy run in the modern lane.
 Config-flow result typing uses a type-checking-only import so the newer
 `ConfigFlowResult` name is not required at runtime on HA 2024.1.0. The config flow's
-schema library is imported the same way: `probatio` (Home Assistant 2026.9 and newer)
-with a fallback to `voluptuous` (older releases), and mypy checks against `probatio`.
+schema library is chosen by Home Assistant version: `probatio` on 2026.9 and newer,
+`voluptuous` on older releases (not by whether `probatio` imports, since another
+integration can install it into an older Home Assistant), and mypy checks against `probatio`.
 `tests/requirements.txt` does not pin aiohttp: each Home Assistant release pins its own
 exact aiohttp, so a second pin there makes the file uninstallable whenever Renovate moves one.
 
