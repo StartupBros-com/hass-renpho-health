@@ -14,11 +14,10 @@ import pytest
 import pytest_asyncio
 import zstandard as zstd
 from aiohttp import web
-from aiohttp.test_utils import TestServer
 from Crypto.Cipher import AES
 from Crypto.Util.Padding import pad, unpad
+from renpho_server import renpho_post_server
 
-from custom_components.renpho_health import api as api_module
 from custom_components.renpho_health.api import (
     RenphoApiError,
     RenphoAuthError,
@@ -129,10 +128,7 @@ async def client(
 ) -> AsyncIterator[tuple[RenphoHealthApi, RenphoServer]]:
     """Keep every request on loopback, including forced reauthentication."""
     service = RenphoServer()
-    app = web.Application()
-    app.router.add_post("/{path:.*}", service.handle)
-    async with TestServer(app) as server:
-        monkeypatch.setattr(api_module, "API_BASE", str(server.make_url("")))
+    async with renpho_post_server(service.handle, monkeypatch):
         api = RenphoHealthApi("test@example.invalid", "test-password")
         try:
             yield api, service
@@ -289,11 +285,8 @@ async def test_successful_api_fetch_does_not_log_account_or_health_data(
             headers["Content-Encoding"] = "zstd"
         return web.Response(body=body, headers=headers)
 
-    app = web.Application()
-    app.router.add_post("/{path:.*}", handle)
     try:
-        async with TestServer(app) as server:
-            monkeypatch.setattr(api_module, "API_BASE", str(server.make_url("")))
+        async with renpho_post_server(handle, monkeypatch):
             user = await api.get_user()
             measurement = await api.get_latest_measurement()
         assert user.email == secret
@@ -322,11 +315,8 @@ async def test_api_boundary_sanitizes_untrusted_errors(monkeypatch, caplog, oper
             return web.json_response({"code": 101, "data": encrypt({"login": secret})})
         return web.json_response({"code": {"private": secret}, "msg": secret})
 
-    app = web.Application()
-    app.router.add_post("/{path:.*}", handle)
     try:
-        async with TestServer(app) as server:
-            monkeypatch.setattr(api_module, "API_BASE", str(server.make_url("")))
+        async with renpho_post_server(handle, monkeypatch):
             if operation == "transport":
                 from unittest.mock import AsyncMock
 
