@@ -9,7 +9,7 @@ permissions:
 jobs:
   tests:
     # Not ubuntu-latest: that became Ubuntu 26.04 in November 2026, and actions/setup-python
-    # has no 26.04 build of the interpreters this matrix pins (3.11.14, 3.13.11; the README's
+    # has no 26.04 build of the interpreters this matrix pins (3.11.14, 3.14.10; the README's
     # tested versions). Move to 26.04 together with a matrix move to builds that have one.
     runs-on: ubuntu-24.04
     strategy:
@@ -18,7 +18,7 @@ jobs:
         include:
           - python: "3.11.14"
             requirements: tests/requirements-min.txt
-          - python: "3.13.11"
+          - python: "3.14.10"
             requirements: tests/requirements.txt
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -39,7 +39,7 @@ jobs:
           .venv/bin/python -m pytest -q
           .venv/bin/python -m compileall -q custom_components tests
       - name: Lint and types
-        if: matrix.python == '3.13.11'
+        if: matrix.python == '3.14.10'
         run: |
           .venv/bin/ruff check custom_components tests
           .venv/bin/mypy --follow-imports=silent custom_components/renpho_health

@@ -5,12 +5,19 @@ from __future__ import annotations
 import logging
 from typing import TYPE_CHECKING, Any
 
-import voluptuous as vol
 from homeassistant.config_entries import ConfigFlow
 from homeassistant.const import CONF_EMAIL, CONF_PASSWORD
 
 if TYPE_CHECKING:
+    import probatio as vol
     from homeassistant.config_entries import ConfigFlowResult
+else:
+    # Home Assistant 2026.9 and newer validate with probatio, which has voluptuous's API.
+    # Older releases (the 2024.1.0 minimum) have no probatio and use voluptuous.
+    try:
+        import probatio as vol
+    except ImportError:
+        import voluptuous as vol
 
 from .api import RenphoAuthError, RenphoHealthApi
 from .const import CONF_REFRESH_INTERVAL, DEFAULT_REFRESH_INTERVAL, DOMAIN

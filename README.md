@@ -70,7 +70,7 @@ A Home Assistant integration for Renpho Health smart scales. Access your body co
 ## Development and compatibility
 
 See [reproducible developer checks](tests/README.md). Fixture tests cover Home
-Assistant 2024.1.0 on Python 3.11.14 and 2026.2.3 on Python 3.13.11. These are the
+Assistant 2024.1.0 on Python 3.11.14 and 2026.12.2 on Python 3.14.10. These are the
 bounded tested versions, not evidence for every intervening release or a live
 Renpho account/scale installation.
 
