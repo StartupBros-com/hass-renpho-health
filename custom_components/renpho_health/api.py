@@ -122,12 +122,6 @@ class RenphoHealthApi:
         encrypted = cipher.encrypt(padded)
         return b64encode(encrypted).decode("utf-8")
 
-    def _encrypt_empty(self) -> str:
-        """Encrypt empty bytes for endpoints that require it."""
-        cipher = AES.new(ENCRYPTION_SECRET.encode("utf-8"), AES.MODE_ECB)
-        encrypted = cipher.encrypt(pad(b"", AES.block_size))
-        return b64encode(encrypted).decode("utf-8")
-
     def _decrypt(self, encrypted_content: str) -> str:
         """Decrypt content using AES-128-ECB."""
         cipher = AES.new(ENCRYPTION_SECRET.encode("utf-8"), AES.MODE_ECB)
@@ -269,7 +263,7 @@ class RenphoHealthApi:
 
         async with session.post(
             f"{API_BASE}/renpho-aggregation/device/count",
-            json={"encryptData": self._encrypt_empty()},
+            json={"encryptData": self._encrypt("")},
             headers=self._request_headers(authenticated=True),
         ) as response:
             result = await self._parse_response(response)
