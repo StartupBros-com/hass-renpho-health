@@ -1,5 +1,5 @@
 # Independent minimum lane: HA controls aiohttp and its other dependencies.
-homeassistant==2024.1.0
+homeassistant==2026.7.0
 pycryptodome==4.2.0
 zstandard==0.25.0
 pytest==9.1.1
