@@ -36,16 +36,16 @@ Use a separate environment; do not override the modern dependency set with an
 older Home Assistant, because HA pins incompatible aiohttp/dependency versions.
 
 ```sh
-uv venv --python 3.11.14 .venv-min
+uv venv --python 3.14.10 .venv-min
 uv pip install --python .venv-min/bin/python -r tests/requirements-min.txt
 .venv-min/bin/python -m pytest -q
 .venv-min/bin/python -m compileall -q custom_components tests
 ```
 
-The bounded CI matrix covers actual Home Assistant 2024.1.0 / Python 3.11.14 and
-Home Assistant 2026.12.2 / Python 3.14.10. Ruff and mypy run in the modern lane.
+The bounded CI matrix covers actual Home Assistant 2026.7.0 and
+Home Assistant 2026.12.2, both on Python 3.14.10 (2026.7.0 requires Python 3.14.2 or newer). Ruff and mypy run in the modern lane.
 Config-flow result typing uses a type-checking-only import so the newer
-`ConfigFlowResult` name is not required at runtime on HA 2024.1.0. The config flow's
+`ConfigFlowResult` name is not required at runtime on HA 2026.7.0. The config flow's
 schema library is chosen by Home Assistant version: `probatio` on 2026.9 and newer,
 `voluptuous` on older releases (not by whether `probatio` imports, since another
 integration can install it into an older Home Assistant), and mypy checks against `probatio`.

@@ -9,17 +9,19 @@ permissions:
 jobs:
   tests:
     # Not ubuntu-latest: that became Ubuntu 26.04 in November 2026, and actions/setup-python
-    # has no 26.04 build of the interpreters this matrix pins (3.11.14, 3.14.10; the README's
+    # has no 26.04 build of the interpreters this matrix pins (3.14.10; the README's
     # tested versions). Move to 26.04 together with a matrix move to builds that have one.
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:
         include:
-          - python: "3.11.14"
+          - python: "3.14.10"
             requirements: tests/requirements-min.txt
+            ha: "2026.7.0"
           - python: "3.14.10"
             requirements: tests/requirements.txt
+            ha: "2026.12.2"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -33,6 +35,11 @@ jobs:
         run: |
           uv venv --python '${{ matrix.python }}' .venv
           uv pip install --python .venv/bin/python -r '${{ matrix.requirements }}'
+      - name: Installed Home Assistant is the lane's pin
+        run: |
+          installed=$(.venv/bin/python -c "from homeassistant.const import __version__; print(__version__)")
+          echo "Home Assistant $installed (expected ${{ matrix.ha }})"
+          test "$installed" = '${{ matrix.ha }}'
       - name: Tests and byte compilation
         run: |
           .venv/bin/python -c "import sys; from homeassistant.const import __version__; print(sys.version); print('Home Assistant', __version__)"
