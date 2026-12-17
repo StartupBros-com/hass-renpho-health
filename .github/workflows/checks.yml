@@ -46,7 +46,7 @@ jobs:
           .venv/bin/python -m pytest -q
           .venv/bin/python -m compileall -q custom_components tests
       - name: Lint and types
-        if: matrix.python == '3.14.10'
+        if: matrix.requirements == 'tests/requirements.txt'
         run: |
           .venv/bin/ruff check custom_components tests
           .venv/bin/mypy --follow-imports=silent custom_components/renpho_health
