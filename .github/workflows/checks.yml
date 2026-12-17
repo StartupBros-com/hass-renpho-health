@@ -9,14 +9,14 @@ permissions:
 jobs:
   tests:
     # Not ubuntu-latest: that became Ubuntu 26.04 in November 2026, and actions/setup-python
-    # has no 26.04 build of the interpreters this matrix pins (3.11.14, 3.14.10; the README's
+    # has no 26.04 build of the interpreters this matrix pins (3.14.10; the README's
     # tested versions). Move to 26.04 together with a matrix move to builds that have one.
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:
         include:
-          - python: "3.11.14"
+          - python: "3.14.10"
             requirements: tests/requirements-min.txt
           - python: "3.14.10"
             requirements: tests/requirements.txt
@@ -33,13 +33,25 @@ jobs:
         run: |
           uv venv --python '${{ matrix.python }}' .venv
           uv pip install --python .venv/bin/python -r '${{ matrix.requirements }}'
+      - name: Installed Home Assistant is the lane's pin
+        env:
+          REQUIREMENTS: ${{ matrix.requirements }}
+        run: |
+          expected=$(sed -n 's/^homeassistant==\([^[:space:];#]*\).*/\1/p' "$REQUIREMENTS")
+          if [ -z "$expected" ]; then
+            echo "no homeassistant== line in $REQUIREMENTS" >&2
+            exit 1
+          fi
+          installed=$(.venv/bin/python -c "from homeassistant.const import __version__; print(__version__)")
+          echo "Home Assistant $installed (expected $expected from $REQUIREMENTS)"
+          test "$installed" = "$expected"
       - name: Tests and byte compilation
         run: |
           .venv/bin/python -c "import sys; from homeassistant.const import __version__; print(sys.version); print('Home Assistant', __version__)"
           .venv/bin/python -m pytest -q
           .venv/bin/python -m compileall -q custom_components tests
       - name: Lint and types
-        if: matrix.python == '3.14.10'
+        if: matrix.requirements == 'tests/requirements.txt'
         run: |
           .venv/bin/ruff check custom_components tests
           .venv/bin/mypy --follow-imports=silent custom_components/renpho_health

@@ -10,7 +10,7 @@ A Home Assistant custom integration (domain `renpho_health`, distributed through
 - `custom_components/renpho_health/coordinator.py`, `sensor.py`, `config_flow.py`, `__init__.py`: coordinator, the 12 sensors, the UI setup flow, and `async_setup_entry` / `async_unload_entry`.
 - `custom_components/renpho_health/const.py`, `translations/en.json`: constants and UI strings.
 - `custom_components/renpho_health/manifest.json`: `requirements` (version floors) and the integration `version`.
-- `hacs.json`: HACS metadata, including the `homeassistant` minimum (`2024.1.0`).
+- `hacs.json`: HACS metadata, including the `homeassistant` minimum (`2026.7.0`).
 - `tests/test_api.py`, `tests/test_maintenance.py`: the whole test suite (49 tests). `tests/README.md` explains what the tests do and do not prove.
 - `tests/requirements.txt` (modern lane) and `tests/requirements-min.txt` (minimum lane): exact test pins.
 - `renovate.json`: Renovate rules that protect the floors (see Rules).
@@ -30,8 +30,8 @@ uv pip install --python .venv/bin/python -r tests/requirements.txt
 .venv/bin/python -m compileall -q custom_components tests
 git diff --check
 
-# Minimum lane: Python 3.11.14, Home Assistant 2024.1.0
-uv venv --python 3.11.14 .venv-min
+# Minimum lane: Python 3.14.10, Home Assistant 2026.7.0
+uv venv --python 3.14.10 .venv-min
 uv pip install --python .venv-min/bin/python -r tests/requirements-min.txt
 .venv-min/bin/python -m pytest -q
 .venv-min/bin/python -m compileall -q custom_components tests
@@ -41,8 +41,8 @@ Ruff and mypy run only in the modern lane. CI also runs Hassfest (`home-assistan
 
 ## Rules and traps
 
-- Keep the code importable on Home Assistant 2024.1.0. The newer `ConfigFlowResult` name is imported under `TYPE_CHECKING` only; do not import HA names at runtime that 2024.1.0 lacks (`tests/README.md`).
-- `custom_components/renpho_health/config_flow.py` imports `probatio` on Home Assistant 2026.9+ and `voluptuous` on older releases (the 2024.1.0 minimum), chosen by `MAJOR_VERSION`/`MINOR_VERSION`, never by whether `probatio` imports: another integration can install `probatio` into an older Home Assistant, whose forms serialize only `voluptuous` schemas. mypy sees `probatio`. Do not add an unconditional `import voluptuous`: it is not a declared requirement and mypy rejects its `Schema` on new Home Assistant.
+- Keep the code importable on Home Assistant 2026.7.0. The newer `ConfigFlowResult` name is imported under `TYPE_CHECKING` only; do not import HA names at runtime that 2026.7.0 lacks (`tests/README.md`).
+- `custom_components/renpho_health/config_flow.py` imports `probatio` on Home Assistant 2026.9+ and `voluptuous` on older releases (2026.7 and 2026.8 are in range), chosen by `MAJOR_VERSION`/`MINOR_VERSION`, never by whether `probatio` imports: another integration can install `probatio` into an older Home Assistant, whose forms serialize only `voluptuous` schemas. mypy sees `probatio`. Do not add an unconditional `import voluptuous`: it is not a declared requirement and mypy rejects its `Schema` on new Home Assistant.
 - Never pin `aiohttp` in `tests/requirements.txt`; every Home Assistant release pins its own exact aiohttp, so a second pin conflicts and Renovate's aiohttp PR cannot install.
 - Three places state the minimum Home Assistant and must move together: `hacs.json` `homeassistant`, the README "Requirements" section, and the `homeassistant` pin in `tests/requirements-min.txt`. The CI matrix and the README's tested versions also move together.
 - `manifest.json` `requirements` are floors (`>=`), the oldest release that works, installed into Home Assistant's shared environment. Never raise a floor to the newest release; it forces an upgrade for every other integration. `renovate.json` uses `rangeStrategy: "replace"` for this and disables Renovate for the `homeassistant` pin in `tests/requirements-min.txt` (commit 006769d, PR #10). Do not weaken either rule; the tested versions are the exact pins in `tests/requirements*.txt`, which Renovate keeps current.
@@ -57,7 +57,7 @@ Ruff and mypy run only in the modern lane. CI also runs Hassfest (`home-assistan
 
 ## Definition of done
 
-- Both lanes pass: `pytest` and `compileall` on 3.11.14 / HA 2024.1.0 and on 3.14.10 / HA 2026.12.2.
+- Both lanes pass: `pytest` and `compileall` on HA 2026.7.0 and on HA 2026.12.2, both on Python 3.14.10.
 - `ruff check`, `mypy` and `git diff --check` are clean in the modern lane.
 - The `Checks` workflow (`tests` matrix and `hassfest`) is green on the PR.
 - Behaviour changes come with a test in `tests/`; a bug fix has a test that fails without it.

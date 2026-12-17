@@ -15,7 +15,7 @@ elif (MAJOR_VERSION, MINOR_VERSION) >= (2026, 9):
     # Home Assistant 2026.9 and newer validate with probatio, which has voluptuous's API.
     import probatio as vol
 else:
-    # Older releases (the 2024.1.0 minimum) serialize forms with voluptuous only. Chosen by
+    # Older releases (the 2026.7.0 minimum) serialize forms with voluptuous only. Chosen by
     # version, not by whether probatio imports: another integration can install probatio
     # into an older Home Assistant's environment.
     import voluptuous as vol

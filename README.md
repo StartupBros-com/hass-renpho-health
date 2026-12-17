@@ -14,7 +14,7 @@ A Home Assistant integration for Renpho Health smart scales. Access your body co
 
 ## Requirements
 
-- Home Assistant 2024.1.0 or newer
+- Home Assistant 2026.7.0 or newer
 - A [Renpho Health](https://renpho.com) account with a connected smart scale
 - **Important**: This works with the **Renpho Health** app (blue icon), not the legacy Renpho app
 
@@ -70,7 +70,7 @@ A Home Assistant integration for Renpho Health smart scales. Access your body co
 ## Development and compatibility
 
 See [reproducible developer checks](tests/README.md). Fixture tests cover Home
-Assistant 2024.1.0 on Python 3.11.14 and 2026.12.2 on Python 3.14.10. These are the
+Assistant 2026.7.0 and 2026.12.2 on Python 3.14.10. These are the
 bounded tested versions, not evidence for every intervening release or a live
 Renpho account/scale installation.
 
