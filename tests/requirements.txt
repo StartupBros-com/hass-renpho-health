@@ -1,6 +1,6 @@
 # Tested with Python 3.14.10; Home Assistant is imported directly by the tests. HA pins aiohttp exactly, so HA chooses it.
 homeassistant==2026.12.2
-pycryptodome==4.2.0
+pycryptodome==4.8.0
 zstandard==0.25.0
 pytest==9.1.1
 pytest-asyncio==1.4.1
