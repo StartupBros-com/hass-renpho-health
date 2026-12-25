@@ -28,7 +28,7 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
       - name: Install uv
-        run: pipx install uv==0.9.20
+        run: pipx install uv==0.13.17
       - name: Install independent dependency lane
         run: |
           uv venv --python '${{ matrix.python }}' .venv
